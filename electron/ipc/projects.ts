@@ -12,7 +12,7 @@ import { randomUUID } from "node:crypto";
 import { generateDockerFiles } from "../docker/files.ts";
 import { buildProjectView } from "../projects/view.ts";
 import { inspectContainerStatus, runDockerCompose } from "../docker/compose.ts";
-import { buildProjectArtifact } from "../docker/build.ts";
+import { buildProjectArtifact, zipDirectory } from "../docker/build.ts";
 
 export function registerProjectIpc(getMainWindow: () => BrowserWindow | null) {
   const mainWindow = getMainWindow()
@@ -319,6 +319,78 @@ export function registerProjectIpc(getMainWindow: () => BrowserWindow | null) {
       return { success: false, message: "프로젝트를 찾을 수 없습니다." };
     }
 
-    return await buildProjectArtifact(project);
+    const result = await buildProjectArtifact(project);
+
+    if (!result.success || !result.artifactPath) {
+      return result;
+    }
+
+    try {
+      const stat = await fs.promises.stat(result.artifactPath);
+      if (!stat.isDirectory()) {
+        return result;
+      }
+
+      const artifactDir = path.dirname(result.artifactPath);
+      const zipName = `${project.name}-build.zip`;
+      const zipPath = path.join(artifactDir, zipName);
+
+      await zipDirectory(result.artifactPath, zipPath);
+
+      return {
+        ...result,
+        artifactPath: zipPath,
+        message:
+          result.message ??
+          `"${project.name}" 빌드 결과를 ZIP 파일로 압축했습니다.\n${zipPath}`,
+      };
+    } catch (e) {
+      console.error("[vise] zip build artifact error:", e);
+      return result;
+    }
   });
+
+
+  ipcMain.handle(
+    "save-build-artifact",
+    async (event, artifactPath: string) => {
+      try {
+        const win = BrowserWindow.fromWebContents(event.sender);
+
+        if (!artifactPath) {
+          return { success: false, message: "저장할 파일이 없습니다." };
+        }
+
+        const dialogOptions: Electron.SaveDialogOptions = {
+          title: "빌드 결과 다운로드",
+          defaultPath: path.basename(artifactPath),
+        };
+
+        const { canceled, filePath } = win
+          ? await dialog.showSaveDialog(win, dialogOptions)
+          : await dialog.showSaveDialog(dialogOptions);
+
+        if (canceled || !filePath) {
+          return { success: false, canceled: true };
+        }
+
+        await fs.promises.copyFile(artifactPath, filePath);
+
+        return {
+          success: true,
+          savedPath: filePath,
+        };
+      } catch (e) {
+        console.error("[vise] save-build-artifact error:", e);
+
+        const message =
+          e instanceof Error ? e.message : typeof e === "string" ? e : String(e);
+
+        return {
+          success: false,
+          message,
+        };
+      }
+    }
+  );
 }

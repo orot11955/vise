@@ -108,3 +108,10 @@ export type BuildProjectArtifactResult = {
   logs: string[];
   error?: string;
 };
+
+export type SaveArtifactResult = {
+  success: boolean;
+  message?: string;
+  canceled?: boolean;
+  savedPath?: string;
+};

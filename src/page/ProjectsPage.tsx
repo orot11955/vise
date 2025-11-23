@@ -77,7 +77,7 @@ export function ProjectsPage() {
     {},
   );
   const [isLoaded, setIsLoaded] = useState(false);
-
+  const [buildResults, setBuildResults] = useState<Record<string, BuildResult | undefined>>({});
 
   useEffect(() => {
     let saved: RunModeMap = {};
@@ -236,11 +236,14 @@ export function ProjectsPage() {
         return;
       }
 
+      setBuildResults((prev) => ({ ...prev, [id]: res }));
+
       const msg =
         res.message ??
         (res.artifactPath
           ? `${name} 빌드 완료: ${res.artifactPath}`
           : `${name} 빌드가 완료되었습니다.`);
+
       setBuildMessages((prev) => ({
         ...prev,
         [id]: msg,
@@ -249,6 +252,41 @@ export function ProjectsPage() {
       setLoading(false);
       setPendingProjectId(null);
       setPendingAction(null);
+    }
+  }
+
+  async function handleDownloadArtifact(projectId: string, projectName: string) {
+    const result = buildResults[projectId];
+
+    if (!result?.artifactPath) {
+      alert(
+        `"${projectName}" 프로젝트의 빌드 결과를 찾지 못했습니다.\n먼저 빌드를 다시 실행해 주세요.`
+      );
+      return;
+    }
+
+    try {
+      const res = await window.vise.saveBuildArtifact(result.artifactPath);
+
+      if (!res.success) {
+        if (res.canceled) return;
+
+        alert(
+          res.message ??
+          `"${projectName}" 빌드 결과를 저장하는 중 오류가 발생했습니다.`
+        );
+        return;
+      }
+
+      alert(
+        `"${projectName}" 빌드 결과를 저장했습니다.\n\n저장 위치:\n${res.savedPath}`
+      );
+    } catch (e) {
+      const message =
+        e instanceof Error ? e.message : typeof e === "string" ? e : String(e);
+      alert(
+        `"${projectName}" 빌드 결과를 저장하는 중 알 수 없는 오류가 발생했습니다.\n\n${message}`
+      );
     }
   }
 
@@ -301,6 +339,7 @@ export function ProjectsPage() {
             const key = projectKey(p);
             const mode = runModes[key] ?? "prod";
             const buildMessage = buildMessages[p.id];
+            const buildResult = buildResults[p.id];
 
             const canChangeMode = p.status === "stopped";
 
@@ -390,7 +429,21 @@ export function ProjectsPage() {
                     )}
 
                     {buildMessage && !isPending && (
-                      <BuildResultText>{buildMessage}</BuildResultText>
+                      <BuildResultRow>
+                        <BuildResultText>{buildMessage}</BuildResultText>
+
+                        {buildResult?.artifactPath && (
+                          <DownloadButton
+                            type="button"
+                            disabled={loading}
+                            onClick={() =>
+                              handleDownloadArtifact(p.id, p.name)
+                            }
+                          >
+                            다운로드
+                          </DownloadButton>
+                        )}
+                      </BuildResultRow>
                     )}
                   </>
                 }
@@ -608,9 +661,29 @@ const ProgressText = styled.div`
   color: ${({ theme }) => theme.colors.textDim};
 `;
 
-const BuildResultText = styled.div`
+const BuildResultRow = styled.div`
   margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+`;
+
+const BuildResultText = styled.div`
+  flex: 1;
   font-size: ${({ theme }) => theme.font.size.sm};
   color: ${({ theme }) => theme.colors.text};
   word-break: break-all;
+`;
+
+
+const DownloadButton = styled(Button).attrs({
+  $variant: "ghost" as const,
+  $size: "sm" as const,
+})`
+  padding-inline: 10px;
+  height: 22px;
+  font-size: ${({ theme }) => theme.font.size.xs};
+  border-radius: 999px;
+  border: 1px solid ${({ theme }) => theme.colors.borderLight};
+  white-space: nowrap;
 `;

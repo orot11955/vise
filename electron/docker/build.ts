@@ -13,6 +13,7 @@ import {
   getNodeBaseImageTag,
   detectJavaVersion,
 } from "./image.ts";
+import archiver from "archiver";
 
 async function runInDockerWithLogs(
   image: string,
@@ -131,7 +132,7 @@ export async function buildProjectArtifact(
         outputDir: outDir,
         artifactPath: targetDir,
         logs,
-        message: `빌드 결과가 ${targetDir} 에 생성되었습니다.`,
+        message: `빌드 결과가 생성되었습니다.`,
       };
     }
 
@@ -246,4 +247,21 @@ export async function buildProjectArtifact(
       message: msg,
     };
   }
+}
+
+export async function zipDirectory(srcDir: string, destZipPath: string): Promise<void> {
+  await fs.promises.mkdir(path.dirname(destZipPath), { recursive: true });
+
+  return new Promise<void>((resolve, reject) => {
+    const output = fs.createWriteStream(destZipPath);
+    const archive = archiver("zip", { zlib: { level: 9 } });
+
+    output.on("close", () => resolve());
+    output.on("error", reject);
+    archive.on("error", reject);
+
+    archive.pipe(output);
+    archive.directory(srcDir, false);
+    archive.finalize();
+  });
 }

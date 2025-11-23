@@ -52,6 +52,10 @@ contextBridge.exposeInMainWorld("vise", {
     return ipcRenderer.invoke("build-project-artifact", projectId);
   },
 
+  saveBuildArtifact(artifactPath) {
+    return ipcRenderer.invoke("save-build-artifact", artifactPath);
+  },
+
   deleteProject(projectId) {
     return ipcRenderer.invoke("delete-project", projectId);
   },

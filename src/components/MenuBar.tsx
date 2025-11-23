@@ -16,7 +16,7 @@ export function MenuBar() {
         </NavItem>
         <NavItem to="/projects">프로젝트</NavItem>
         <NavItem to="/records">유틸</NavItem>
-        <NavItem to="/settings">설정</NavItem>
+        {/* <NavItem to="/settings">설정</NavItem> */}
       </NavWrapper>
     </HeaderItem>
   );

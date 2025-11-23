@@ -138,6 +138,10 @@ interface ViseAPI {
     options?: { tail?: number },
   ) => Promise<LogsResult>;
 
+  buildProjectArtifact(id: string): Promise<BuildResult>;
+
+  saveBuildArtifact(artifactPath: string): Promise<SaveArtifactResult>;
+
   getEnv: () => Promise<AppEnv>;
 }
 
