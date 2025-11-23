@@ -1,0 +1,15 @@
+{
+  "cSpell.words": [
+    "Nanum",
+    "orot",
+    "temurin"
+  ],
+  "cSpell.customDictionaries": {
+    "custom-dictionary-workspace": {
+      "name": "custom-dictionary-workspace",
+      "path": "${workspaceFolder:vise-app}/.cspell/custom-dictionary-workspace.txt",
+      "addWords": true,
+      "scope": "workspace"
+    }
+  }
+}

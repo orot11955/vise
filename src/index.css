@@ -1,0 +1,95 @@
+:root {
+  font-family: NanumEB, Rubik, Pretendard, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: light dark;
+  color: rgba(255, 255, 255, 0.87);
+  background-color: #1d1e1f;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+body {
+  margin: 0;
+  display: flex;
+  place-items: center;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+h1 {
+  font-size: 3.2em;
+  line-height: 1.1;
+}
+
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color: #ddac0d;
+    background-color: #ffffff;
+  }
+  a:hover {
+    color: #d0962a;
+  }
+  button {
+    background-color: #f9f9f9;
+  }
+}
+
+/* font */
+@font-face {
+  font-family: 'Pretendard';
+  font-style: normal;
+  font-weight: 400;
+  src: url('/font/Pretendard-Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Rubik';
+  font-style: normal;
+  font-weight: 400;
+  src: url('/font/Rubik-VariableFont_wght.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'NanumB';
+  font-style: normal;
+  font-weight: 400;
+  src: url('/font/NanumSquareRoundB.woff') format('woff');
+}
+
+
+@font-face {
+  font-family: 'NanumEB';
+  font-style: normal;
+  font-weight: 400;
+  src: url('/font/NanumSquareRoundEB.woff') format('woff');
+}
+
+
+@font-face {
+  font-family: 'NanumL';
+  font-style: normal;
+  font-weight: 400;
+  src: url('/font/NanumSquareRoundL.woff') format('woff');
+}
+
+
+@font-face {
+  font-family: 'NanumR';
+  font-style: normal;
+  font-weight: 400;
+  src: url('/font/NanumSquareRoundR.woff') format('woff');
+}
+
